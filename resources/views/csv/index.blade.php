@@ -31,7 +31,7 @@
         <div class="d-flex flex-wrap justify-content-around">
             @foreach ($csvs as $csv)
                 <div class="d-flex justify-content-around mb-3 p-3 border bg-light" style="width: 45%;">
-                    <embed class="d-none d-md-block" src="{{asset('storage/' . $csv->archivo)}}" type="application/pdf" width="60%" style="height: 20rem;"/>
+                    <embed class="d-none d-md-block" src="{{route('csv.document', $csv->csv)}}" type="application/pdf" width="60%" style="height: 20rem;"/>
                     <div>
                         <h4 class="fs-5 fs-md-4 fs-lg-3 mb-3 text-center mt-3" style="height: 2rem;">{{ $csv->nombre }} {{ $csv->apellidos }}</h4>
                         <p class="text-center fs-6 fs-md-5 fs-lg-4 mt-1" style="height: 2rem;">{{ $csv->tipo_documento }}</p>
@@ -43,7 +43,7 @@
                             @csrf
                             @method('DELETE')
                                 <button class="btn btn-danger" style="margin-top: 1.2rem; height: 2.2rem;"><i class="bi bi-trash"></i></button>
-                                <a href="{{ asset('storage/' . $csv->archivo) }}" target="_blank" class="btn btn-success" style="margin-top: 1.2rem; margin-left: 1rem; height: 2.2rem;">
+                                <a href="{{ route('csv.document', $csv->csv) }}" target="_blank" class="btn btn-success" style="margin-top: 1.2rem; margin-left: 1rem; height: 2.2rem;">
                                     <i class="bi bi-file-earmark"></i>
                                 </a>
                             </form>

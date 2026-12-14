@@ -90,6 +90,9 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+/.local/
+/frontend/.angular/
+/public/csv-app/
 
 # Gatsby files
 .cache/

@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\CreateMail;
+use App\Http\Requests\IssueCsvRequest;
 use App\Models\Csv;
+use App\Services\CsvDocuments;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
-use setasign\Fpdi\Fpdi;
-use Illuminate\Support\Facades\Storage;
 
 class CsvController extends Controller
 {
@@ -44,66 +43,9 @@ class CsvController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {   
-        $csv = new Csv();
-        $usuario = Auth::user();
-        //$csvs = Csv::get();
-
-        //Comprobacion Log In
-        if(!$usuario || $usuario->rol !== 'admin') {
-            return redirect()->route('inicio');
-        }
-
-        //Recojer parametros
-        $csv->DNI = $request->get('dni');
-        $csv->nombre = $request->get('nombre');
-        $csv->apellidos = $request->get('apellidos');
-        $csv->correo = $request->get('correo');
-        $csv->tipo_documento = $request->get('tipoDocumento');
-        if ($request->hasFile('archivo')) {
-            $csv->archivo = $request->file('archivo')->store('csv', 'public');
-        }
-        $ruta = storage_path('app/public/');
-
-        $contenido = file_get_contents($ruta.$csv->archivo);
-        $csv->hash = substr(sha1($contenido), 0, 21);
-        $comp = Csv::get()->where('hash', $csv->hash);
-        if(count($comp) != 0) {
-            return redirect()->route('csv.create')->with('mensaje', 'Archivo Repetido');
-        }
-
-        $csv->save();
-
-        $random = rand(1,9);
-        $find = Csv::where('hash', $csv->hash)->first();
-        $find->csv = 'IME'.$find->hash.$find->id.$random;
-
-        //Modificacion PDF
-        $pdf = new Fpdi();
-        $pageCount = $pdf->setSourceFile($ruta.$csv->archivo);
-
-        for($i = 1; $i <= $pageCount; $i++) {
-            $template = $pdf->importPage($i);
-            $size = $pdf->getTemplateSize($template);
-            $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
-            $pdf->useTemplate($template);
-
-            $pdf->SetFont('Arial', 'B', 10);
-            $pdf->SetTextColor(0, 0, 200);
-            $pdf->SetXY(100, 250);
-            $pdf->Write(0, "Codigo CSV: $find->csv");
-            $pdf->Ln(10);
-            $pdf->SetFont('Arial', '', 10);
-            $pdf->SetTextColor(0, 0, 255);
-            $pdf->SetX(150);
-            $pdf->Write(5, "http://juanjo-torres.es");
-        }
-
-        $pdf->Output('F', $ruta.$csv->archivo);
-
-        Mail::to($csv->correo)->send(new CreateMail($find));
-        $find->save();
+    public function store(IssueCsvRequest $request, CsvDocuments $documents)
+    {
+        $documents->issue($request->validated());
 
         return redirect()->route('csv.index');
     }
@@ -140,11 +82,10 @@ class CsvController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {   
-        $csv = Csv::findOrFail($id);
-        Storage::disk('public')->delete($csv->archivo);
-        $csv->delete();
+    public function destroy(string $id, CsvDocuments $documents)
+    {
+        Gate::authorize('manage-csv');
+        $documents->remove(Csv::findOrFail($id));
 
         return redirect()->route('csv.index');
     }

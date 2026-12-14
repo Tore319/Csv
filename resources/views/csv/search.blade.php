@@ -8,7 +8,7 @@
         <div class="d-flex flex-wrap justify-content-around">
             @foreach ($csvs as $csv)
                 <div class="d-flex justify-content-around mb-3 p-3 border bg-light" style="width: 45%;">
-                    <embed src="{{asset('storage/' . $csv->archivo)}}" type="application/pdf" width="60%" height="300px"/>
+                    <embed src="{{route('csv.document', $csv->csv)}}" type="application/pdf" width="60%" height="300px"/>
                     <div>
                         <h4 class="text-center" style="margin-top: 20px;">{{ $csv->nombre }} {{ $csv->apellidos }}</h4>
                         <p class="text-center" style="margin-top: 20px;">{{ $csv->tipo_documento }}</p>
@@ -25,7 +25,7 @@
                             @method('DELETE')
                                 <button class="btn btn-danger" style="margin-top: 20px;"><i class="bi bi-trash"></i></button>
                             </form>
-                            <a href="{{ asset('storage/' . $csv->archivo) }}" target="_blank" class="btn btn-success" style="margin-top: 20px; margin-left: 10px;">
+                            <a href="{{ route('csv.document', $csv->csv) }}" target="_blank" class="btn btn-success" style="margin-top: 20px; margin-left: 10px;">
                                 <i class="bi bi-file-earmark"></i>
                             </a>
                         </div>

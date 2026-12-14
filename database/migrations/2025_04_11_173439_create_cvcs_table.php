@@ -26,7 +26,9 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        DB::statement('ALTER TABLE csvs AUTO_INCREMENT = 1000001');
+        if (DB::connection()->getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE csvs AUTO_INCREMENT = 1000001');
+        }
     }
 
     /**
@@ -34,6 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('cvcs');
+        Schema::dropIfExists('csvs');
     }
 };
