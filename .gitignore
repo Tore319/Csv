@@ -39,6 +39,7 @@ bower_components
 build/Release
 
 # Dependency directories
+/backend/vendor/
 node_modules/
 jspm_packages/
 
@@ -90,6 +91,9 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+/.local/
+/frontend/.angular/
+/backend/public/csv-app/
 
 # Gatsby files
 .cache/

@@ -1,0 +1,22 @@
+@if (active()) {
+  <h1>Comprueba un <em>código CSV</em></h1>
+  <p class="intro">Introduce el código seguro de verificación para localizar y descargar el PDF emitido.</p>
+  <section class="panel verify" aria-labelledby="check-title">
+    <h2 id="check-title">Verificar documento</h2>
+    <form (submit)="verify($event, codeInput.value)">
+      <label for="code">Código seguro de verificación</label>
+      <div class="field">
+        <input #codeInput id="code" name="code" type="text" maxlength="64" autocomplete="off" spellcheck="false" required>
+        <button class="primary" type="submit" [disabled]="loading() || !sessionReady()">{{ loading() ? 'Verificando…' : 'Verificar' }}</button>
+      </div>
+    </form>
+    <p class="error" role="status">{{ verificationError() || sessionError() }}</p>
+    @if (result(); as document) {
+      <div class="result" aria-live="polite">
+        <h3>{{ document.type }}</h3>
+        <p>Fecha de emisión: {{ document.issuedAt }}</p>
+        <button type="button" (click)="download(document.code)">Descargar PDF</button>
+      </div>
+    }
+  </section>
+}

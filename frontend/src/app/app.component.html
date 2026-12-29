@@ -1,0 +1,17 @@
+<header class="wrap header">
+  <a class="brand" href="/csv-app/">Verificación documental</a>
+  <nav aria-label="Secciones">
+    <button type="button" [attr.aria-pressed]="view() === 'verify'" (click)="view.set('verify')">Consultar CSV</button>
+    <button type="button" [attr.aria-pressed]="view() === 'admin'" (click)="openAdmin()">Administración</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <csv-verify [active]="view() === 'verify'" [sessionReady]="session() !== null" [sessionError]="sessionError()" />
+  <csv-admin
+    [active]="view() === 'admin'"
+    [session]="session()"
+    (signedIn)="session.set($event)"
+    (signedOut)="refreshSession()"
+  />
+</main>
