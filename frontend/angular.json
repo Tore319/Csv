@@ -10,7 +10,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": { "base": "../public/csv-app", "browser": "" },
+            "outputPath": { "base": "../backend/public/csv-app", "browser": "" },
             "browser": "src/main.ts",
             "index": "src/index.html",
             "baseHref": "/csv-app/",

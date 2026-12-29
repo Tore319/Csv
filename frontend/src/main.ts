@@ -31,6 +31,7 @@ class App {
   readonly verificationError = signal('');
   readonly loading = signal(false);
   readonly adminError = signal('');
+  readonly adminFeedback = signal('');
   readonly issued = signal('');
   readonly page = signal<Page | null>(null);
   readonly adminBusy = signal(false);
@@ -101,6 +102,7 @@ class App {
 
   async logout() {
     this.adminError.set('');
+    this.adminFeedback.set('');
     try {
       await firstValueFrom(this.http.delete('/api/csv/session'));
       this.page.set(null);
@@ -125,6 +127,7 @@ class App {
     const data = new FormData(form);
     this.adminBusy.set(true);
     this.adminError.set('');
+    this.adminFeedback.set('');
     this.issued.set('');
     try {
       const record = await firstValueFrom(this.http.post<Document>('/api/csv/documents', data));
@@ -139,14 +142,20 @@ class App {
   }
 
   async revoke(record: Document) {
-    if (!window.confirm(`¿Revocar el código ${record.code} y retirar su PDF?`)) return;
+    this.adminBusy.set(true);
     this.adminError.set('');
+    this.adminFeedback.set('');
     try {
       await firstValueFrom(this.http.delete(`/api/csv/documents/${record.id}`));
       if (this.issued() === record.code) this.issued.set('');
-      await this.loadDocuments();
+      this.adminFeedback.set('Código revocado.');
+      const current = this.page();
+      const previous = current?.data.length === 1 ? current.current_page - 1 : current?.current_page;
+      await this.loadDocuments(Math.max(previous ?? 1, 1));
     } catch (error) {
       this.adminError.set(message(error, 'No se pudo revocar el código.'));
+    } finally {
+      this.adminBusy.set(false);
     }
   }
 }
