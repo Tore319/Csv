@@ -15,7 +15,7 @@ El portfolio es otro repositorio. Su vista previa local en `http://127.0.0.1:417
 
 ## Integración
 
-Angular se compila con `npm run build` desde `frontend/` y deja el resultado en `backend/public/csv-app/`. Laravel sirve ese resultado y la API desde el mismo origen. Las rutas `/` y `/app` llevan a la aplicación. Angular llama a `/api/csv` con rutas relativas al origen. Compara los tipos de `frontend/src/main.ts` con las respuestas de `backend/app/Http/Controllers/CsvApiController.php` al modificar el contrato.
+Angular se compila con `npm run build` desde `frontend/` y deja el resultado en `backend/public/csv-app/`. Laravel sirve ese resultado y la API desde el mismo origen. Las rutas `/` y `/app` llevan a la aplicación. Angular llama a `/api/csv` con rutas relativas al origen. Compara los tipos de `frontend/src/app/models/csv.models.ts` con las respuestas de `backend/app/Http/Controllers/CsvApiController.php` al modificar el contrato.
 
 Laravel controla la sesión. La primera llamada del navegador a `GET /api/csv/session` obtiene el estado de administración y los tipos de documentos, y permite que Laravel inicialice la sesión y la cookie XSRF. El navegador envía la cookie de sesión y Angular añade el encabezado XSRF a las solicitudes de escritura. El portfolio solo navega a CSV. La decisión de permitir operaciones de administración se toma siempre en Laravel.
 

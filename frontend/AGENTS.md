@@ -1,10 +1,10 @@
 # Frontend Angular
 
-La aplicación tiene dos vistas, `Consultar CSV` y `Administración`. `src/main.ts` arranca el componente independiente, declara los tipos de respuesta y coordina las peticiones HTTP con señales de Angular. `src/app.html` contiene las vistas y formularios, `src/styles.css` los estilos y `src/index.html` el documento de entrada. La navegación entre las dos vistas se guarda como estado del componente.
+La aplicación tiene dos vistas, `Consultar CSV` y `Administración`. `src/main.ts` arranca Angular y registra `HttpClient`. `src/app/app.component.ts` guarda la navegación y la sesión compartida. Cada vista tiene su componente y plantilla en `src/app/views/` y controla sus formularios, mensajes y estados de carga. `src/styles.css` contiene el tema común y `src/index.html` es el documento de entrada.
 
 ## API y sesión
 
-- Usa `HttpClient` registrado con `provideHttpClient()` y rutas relativas como `/api/csv/session`. En el arranque, `refreshSession()` carga `{ admin, types }`. Los formularios de verificación e inicio de sesión esperan a esta respuesta. Los tipos de documento vienen del backend.
+- `src/app/services/csv-api.service.ts` concentra las peticiones mediante `HttpClient` y rutas relativas como `/api/csv/session`. Los tipos de respuesta y credenciales están en `src/app/models/csv.models.ts`. En el arranque, el componente raíz carga `{ admin, types }`. Los formularios de verificación e inicio de sesión esperan a esta respuesta. Los tipos de documento vienen del backend.
 - La cookie de sesión es `HttpOnly` por defecto. El navegador la adjunta a las solicitudes del mismo origen. Angular lee `XSRF-TOKEN` con el soporte XSRF de `HttpClient` y envía `X-XSRF-TOKEN` en métodos de escritura. Conserva estas convenciones para los formularios y evita persistir credenciales, cookies, códigos y datos de documentos en almacenamiento del navegador.
 - `admin` indica qué controles mostrar. El permiso efectivo se valida en Laravel para cada operación. Tras iniciar sesión se carga el listado paginado. Al cerrar sesión se limpia el listado y el código recién emitido, y se vuelve a consultar el estado de sesión.
 - `POST /api/csv/verify` envía el código en JSON. `POST /api/csv/download` lo envía en el cuerpo y recibe un PDF como `Blob`. El cliente crea una URL de objeto temporal para la descarga y luego la revoca. Mantén los códigos fuera de URLs y parámetros de consulta.
