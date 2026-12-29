@@ -1,6 +1,6 @@
 # CSV · Verificación documental
 
-La aplicación Angular vive en `frontend/` y Laravel sirve su compilación en `/app`. Las consultas, las descargas, la sesión y la gestión de documentos usan la API `/api/csv` en el mismo origen.
+La interfaz Angular vive en `frontend/` y se abre desde `/` o `/app`. Laravel sirve la compilación y la API `/api/csv` en el mismo origen. La rama `laravel-legacy` conserva la aplicación original con las vistas Blade.
 
 ## Prueba local en Windows
 

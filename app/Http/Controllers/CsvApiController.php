@@ -60,11 +60,6 @@ class CsvApiController extends Controller
         return $this->documents->file($this->byCode($request));
     }
 
-    public function preview(string $code)
-    {
-        return $this->documents->file($this->documents->find($code));
-    }
-
     public function index(): JsonResponse
     {
         $documents = Csv::query()->whereNotNull('csv')->latest('id')

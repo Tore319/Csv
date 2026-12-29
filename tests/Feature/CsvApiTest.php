@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Csv;
 use App\Models\User;
+use App\Mail\CreateMail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -38,6 +39,9 @@ class CsvApiTest extends TestCase
 
         $record = Csv::findOrFail($issued['id']);
         Storage::disk('local')->assertExists($record->archivo);
+        $notice = (new CreateMail($record))->render();
+        $this->assertStringContainsString($issued['code'], $notice);
+        $this->assertStringContainsString(route('csv.app'), $notice);
         $this->post('/api/csv/documents', [
             ...$payload, 'archivo' => UploadedFile::fake()->createWithContent('repetido.pdf', $contents),
         ], ['Accept' => 'application/json'])->assertUnprocessable()->assertJsonValidationErrors('archivo');
@@ -60,6 +64,16 @@ class CsvApiTest extends TestCase
         $this->getJson('/api/csv/documents')->assertForbidden();
         $this->postJson('/api/csv/documents')->assertForbidden();
         $this->deleteJson('/api/csv/documents/1')->assertForbidden();
-        $this->deleteJson('/csv/1')->assertForbidden();
+        $this->get('/api/csv/documents')->assertForbidden()->assertHeader('Content-Type', 'application/json');
+    }
+
+    public function test_admin_can_sign_in_and_out_through_the_api(): void
+    {
+        $admin = User::factory()->create(['rol' => 'admin']);
+        $this->postJson('/api/csv/session', ['email' => $admin->email, 'password' => 'password'])
+            ->assertOk()->assertJsonPath('admin', true);
+        $this->getJson('/api/csv/documents')->assertOk();
+        $this->deleteJson('/api/csv/session')->assertNoContent();
+        $this->getJson('/api/csv/documents')->assertUnauthorized();
     }
 }
